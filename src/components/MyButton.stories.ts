@@ -8,8 +8,11 @@ const meta = {
     argTypes: {
         variant: {
             control: 'select',
-            options: ['primary', 'secondary', 'danger'],
-            description: 'ボタンの見た目を変更します',
+            options: ['primary', 'secondary', 'danger']
+        },
+        // Actionsの設定を追加
+        onClick: {
+            action: 'clicked'  // ← この行を追加
         }
     },
 } satisfies Meta<typeof MyButton>
