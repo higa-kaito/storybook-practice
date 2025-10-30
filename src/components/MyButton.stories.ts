@@ -30,6 +30,17 @@ export const Primary: Story = {
         label: 'プライマリーボタン',
         variant: 'primary',
     },
+    parameters: {
+        layout: 'centered'  // 'centered' | 'fullscreen' | 'padded'
+        ,
+        backgrounds: {
+            default: 'dark',
+            values: [
+                { name: 'light', value: '#ffffff' },
+                { name: 'dark', value: '#333333' },
+            ]
+        }
+    },
 }
 
 export const Secondary: Story = {
@@ -61,4 +72,31 @@ export const Danger: Story = {
       `
         })
     ],
+}
+
+export const OnDarkBackground: Story = {
+    args: {
+        label: '暗い背景のボタン',
+        variant: 'primary',
+    },
+    parameters: {
+        backgrounds: {
+            default: 'dark',
+        },
+        viewport: {
+            // defaultViewport: 'mobile1'  // ← iPhone サイズで表示
+        }
+    }
+}
+
+export const OnLightBackground: Story = {
+    args: {
+        label: '明るい背景のボタン',
+        variant: 'secondary',
+    },
+    parameters: {
+        backgrounds: {
+            default: 'light',
+        }
+    }
 }
