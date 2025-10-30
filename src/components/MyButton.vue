@@ -1,5 +1,9 @@
 <template>
-  <button :class="['my-button', `my-button--${variant}`]" @click="handleClick">
+  <button
+    :class="['my-button', `my-button--${variant}`]"
+    @click="handleClick"
+    @mouseenter="handleMouseEnter"
+  >
     {{ label }}
   </button>
 </template>
@@ -19,11 +23,17 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   click: [event: MouseEvent];
+  hover: []; // ← 新しいイベントを追加
 }>();
 
 const handleClick = (event: MouseEvent) => {
   emit("click", event);
 };
+
+// 追加
+const handleMouseEnter = () => {
+  emit('hover')
+}
 </script>
 
 <style scoped>
