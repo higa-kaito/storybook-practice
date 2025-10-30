@@ -1,34 +1,23 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
+import { fn } from '@storybook/test'
 import MyButton from './MyButton.vue'
 
 const meta = {
     title: 'Components/MyButton',
     component: MyButton,
     tags: ['autodocs'],
+    args: {
+        onClick: fn()  // ← 全Storyで共通のAction
+    },
     argTypes: {
         variant: {
             control: 'select',
             options: ['primary', 'secondary', 'danger']
         },
-        onClick: {
-            action: 'clicked'
-        },
-        onHover: {  // ← hover イベント = onHover
-            action: 'hovergreen'
-        }
     },
-    // Decoratorを追加
     decorators: [
         () => ({
-            template: `
-      <div style="
-        padding: 3em;
-        background-color: #f0f0f0;
-        border-radius: 8px;
-      ">
-        <story />
-      </div>
-    `
+            template: '<div style="margin: 3em;"><story /></div>'
         })
     ],
 } satisfies Meta<typeof MyButton>
