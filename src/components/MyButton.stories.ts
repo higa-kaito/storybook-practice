@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
 import { fn } from '@storybook/test'
+import { expect, userEvent, within } from '@storybook/test'
 import MyButton from './MyButton.vue'
 
 const meta = {
@@ -15,6 +16,9 @@ const meta = {
             options: ['primary', 'secondary', 'danger']
         },
     },
+    parameters: {
+        layout: 'centered',
+    },
     decorators: [
         () => ({
             template: '<div style="margin: 3em;"><story /></div>'
@@ -25,78 +29,10 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-// 全バリエーションを一度に表示
-export const AllVariants: StoryObj = {
-    render: () => ({
-        components: { MyButton },
-        template: `
-      <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-        <MyButton label="プライマリー" variant="primary" />
-        <MyButton label="セカンダリー" variant="secondary" />
-        <MyButton label="デンジャー" variant="danger" />
-      </div>
-    `
-    })
-}
-
-export const AllCombinations: StoryObj = {
-    render: () => ({
-        components: { MyButton },
-        template: `
-      <div style="display: flex; flex-direction: column; gap: 2rem;">
-        <div>
-          <h3 style="margin-bottom: 1rem;">通常サイズ</h3>
-          <div style="display: flex; gap: 1rem;">
-            <MyButton label="Primary" variant="primary" />
-            <MyButton label="Secondary" variant="secondary" />
-            <MyButton label="Danger" variant="danger" />
-          </div>
-        </div>
-
-        <div>
-          <h3 style="margin-bottom: 1rem;">短いラベル</h3>
-          <div style="display: flex; gap: 1rem;">
-            <MyButton label="OK" variant="primary" />
-            <MyButton label="No" variant="secondary" />
-            <MyButton label="削除" variant="danger" />
-          </div>
-        </div>
-
-        <div>
-          <h3 style="margin-bottom: 1rem;">長いラベル</h3>
-          <div style="display: flex; gap: 1rem;">
-            <MyButton label="これは非常に長いボタンラベルです" variant="primary" />
-            <MyButton label="もう一つの長いラベル例" variant="secondary" />
-            <MyButton label="削除してもよろしいですか？" variant="danger" />
-          </div>
-        </div>
-      </div>
-    `
-    }),
-    parameters: {
-        docs: {
-            description: {
-                story: 'すべてのバリエーションと様々なラベル長を一度に確認できます'
-            }
-        }
-    }
-}
-
 export const Primary: Story = {
     args: {
         label: 'プライマリーボタン',
         variant: 'primary',
-    },
-    parameters: {
-        layout: 'centered'  // 'centered' | 'fullscreen' | 'padded'
-        ,
-        backgrounds: {
-            default: 'dark',
-            values: [
-                { name: 'light', value: '#ffffff' },
-                { name: 'dark', value: '#333333' },
-            ]
-        }
     },
 }
 
@@ -112,48 +48,72 @@ export const Danger: Story = {
         label: '削除',
         variant: 'danger',
     },
-    // このStoryだけに適用
-    decorators: [
-        () => ({
-            template: `
-        <div style="
-          padding: 2em;
-          background-color: #ffe6e6;
-          border: 2px solid #ff0000;
-        ">
-          <p style="margin-bottom: 1em; color: #cc0000;">
-            ⚠️ 危険な操作です
-          </p>
-          <story />
-        </div>
-      `
-        })
-    ],
 }
 
-export const OnDarkBackground: Story = {
+// Play関数を使ったStory
+export const WithPlayFunction: Story = {
     args: {
-        label: '暗い背景のボタン',
+        label: '自動クリックテスト',
         variant: 'primary',
     },
-    parameters: {
-        backgrounds: {
-            default: 'dark',
-        },
-        viewport: {
-            // defaultViewport: 'mobile1'  // ← iPhone サイズで表示
-        }
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement)
+
+        // ボタンを探す
+        const button = canvas.getByRole('button', { name: '自動クリックテスト' })
+
+        // クリック
+        await userEvent.click(button)
+
+        // 検証
+        await expect(args.onClick).toHaveBeenCalledTimes(1)
     }
 }
 
-export const OnLightBackground: Story = {
+export const DetailedPlayFunction: Story = {
     args: {
-        label: '明るい背景のボタン',
-        variant: 'secondary',
+        label: '詳細テスト',
+        variant: 'primary',
     },
-    parameters: {
-        backgrounds: {
-            default: 'light',
-        }
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement)
+
+        // ステップ1: ボタンを探す
+        const button = canvas.getByRole('button', { name: '詳細テスト' })
+
+        // ステップ2: ボタンが存在することを確認
+        await expect(button).toBeInTheDocument()
+
+        // ステップ3: 初期状態でonClickが呼ばれていないことを確認
+        await expect(args.onClick).not.toHaveBeenCalled()
+
+        // ステップ4: ボタンをクリック
+        await userEvent.click(button)
+
+        // ステップ5: onClickが1回呼ばれたことを確認
+        await expect(args.onClick).toHaveBeenCalledTimes(1)
+
+        // ステップ6: もう一度クリック
+        await userEvent.click(button)
+
+        // ステップ7: onClickが合計2回呼ばれたことを確認
+        await expect(args.onClick).toHaveBeenCalledTimes(2)
+    }
+}
+
+export const FailingTest: Story = {
+    args: {
+        label: '失敗するテスト',
+        variant: 'danger',
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement)
+
+        const button = canvas.getByRole('button', { name: '失敗するテスト' })
+
+        await userEvent.click(button)
+
+        // わざと間違った検証(3回呼ばれたはず、と主張)
+        await expect(args.onClick).toHaveBeenCalledTimes(3)
     }
 }
