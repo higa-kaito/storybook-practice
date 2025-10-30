@@ -25,6 +25,63 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
+// 全バリエーションを一度に表示
+export const AllVariants: StoryObj = {
+    render: () => ({
+        components: { MyButton },
+        template: `
+      <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <MyButton label="プライマリー" variant="primary" />
+        <MyButton label="セカンダリー" variant="secondary" />
+        <MyButton label="デンジャー" variant="danger" />
+      </div>
+    `
+    })
+}
+
+export const AllCombinations: StoryObj = {
+    render: () => ({
+        components: { MyButton },
+        template: `
+      <div style="display: flex; flex-direction: column; gap: 2rem;">
+        <div>
+          <h3 style="margin-bottom: 1rem;">通常サイズ</h3>
+          <div style="display: flex; gap: 1rem;">
+            <MyButton label="Primary" variant="primary" />
+            <MyButton label="Secondary" variant="secondary" />
+            <MyButton label="Danger" variant="danger" />
+          </div>
+        </div>
+
+        <div>
+          <h3 style="margin-bottom: 1rem;">短いラベル</h3>
+          <div style="display: flex; gap: 1rem;">
+            <MyButton label="OK" variant="primary" />
+            <MyButton label="No" variant="secondary" />
+            <MyButton label="削除" variant="danger" />
+          </div>
+        </div>
+
+        <div>
+          <h3 style="margin-bottom: 1rem;">長いラベル</h3>
+          <div style="display: flex; gap: 1rem;">
+            <MyButton label="これは非常に長いボタンラベルです" variant="primary" />
+            <MyButton label="もう一つの長いラベル例" variant="secondary" />
+            <MyButton label="削除してもよろしいですか？" variant="danger" />
+          </div>
+        </div>
+      </div>
+    `
+    }),
+    parameters: {
+        docs: {
+            description: {
+                story: 'すべてのバリエーションと様々なラベル長を一度に確認できます'
+            }
+        }
+    }
+}
+
 export const Primary: Story = {
     args: {
         label: 'プライマリーボタン',
