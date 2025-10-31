@@ -57,13 +57,13 @@ const preview: Preview = {
   },
 
   args: {
-    onClick: fn(),
-    onChange: fn(),
-    onInput: fn(),
-    onSubmit: fn(),
-    onHover: fn(),
-    onFocus: fn(),
-    onBlur: fn(),
+    // onClick: fn(),
+    // onChange: fn(),
+    // onInput: fn(),
+    // onSubmit: fn(),
+    // onHover: fn(),
+    // onFocus: fn(),
+    // onBlur: fn(),
   },
 
   // グローバルDecorators
