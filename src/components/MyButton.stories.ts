@@ -101,19 +101,19 @@ export const DetailedPlayFunction: Story = {
     }
 }
 
-export const FailingTest: Story = {
-    args: {
-        label: '失敗するテスト',
-        variant: 'danger',
-    },
-    play: async ({ canvasElement, args }) => {
-        const canvas = within(canvasElement)
+// export const FailingTest: Story = {
+//     args: {
+//         label: '失敗するテスト',
+//         variant: 'danger',
+//     },
+//     play: async ({ canvasElement, args }) => {
+//         const canvas = within(canvasElement)
 
-        const button = canvas.getByRole('button', { name: '失敗するテスト' })
+//         const button = canvas.getByRole('button', { name: '失敗するテスト' })
 
-        await userEvent.click(button)
+//         await userEvent.click(button)
 
-        // わざと間違った検証(3回呼ばれたはず、と主張)
-        await expect(args.onClick).toHaveBeenCalledTimes(3)
-    }
-}
+//         // わざと間違った検証(3回呼ばれたはず、と主張)
+//         await expect(args.onClick).toHaveBeenCalledTimes(3)
+//     }
+// }

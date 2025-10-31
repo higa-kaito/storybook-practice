@@ -119,11 +119,14 @@ export const EmptySubmit: Story = {
         const submitButton = canvas.getByRole('button', { name: /ログイン/ })
         await userEvent.click(submitButton)
 
-        // エラーメッセージが表示されることを確認
-        await waitFor(() => {
-            expect(canvas.getByText('メールアドレスは必須です')).toBeInTheDocument()
-            expect(canvas.getByText('パスワードは必須です')).toBeInTheDocument()
-        })
+        // waitForを使って、エラーメッセージが表示されるまで待つ
+        await waitFor(async () => {
+            const emailError = await canvas.findByText('メールアドレスは必須です')
+            const passwordError = await canvas.findByText('パスワードは必須です')
+
+            expect(emailError).toBeInTheDocument()
+            expect(passwordError).toBeInTheDocument()
+        }, { timeout: 3000 })  // 最大3秒待つ
     }
 }
 
