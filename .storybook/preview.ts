@@ -1,19 +1,39 @@
 import type { Preview } from '@storybook/vue3'
-import { fn } from '@storybook/test'  // ← 追加
+import { fn } from '@storybook/test'
+import { initialize, mswLoader } from 'msw-storybook-addon'  // ← 追加
 import './preview.css'
+import { createMemoryHistory, createRouter } from 'vue-router'  // ← 追加
+import { setup } from '@storybook/vue3'  // ← 追加
+
+// MSWを初期化
+initialize()
+
+// Vue Routerをグローバルに設定
+setup((app) => {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/', component: { template: '<div>Home</div>' } },
+      { path: '/about', component: { template: '<div>About</div>' } },
+      { path: '/users', component: { template: '<div>Users</div>' } },
+      { path: '/users/:id', component: { template: '<div>User Detail</div>' } },
+      { path: '/users/:id/edit', component: { template: '<div>Edit User</div>' } },
+      { path: '/contact', component: { template: '<div>Contact</div>' } },
+    ],
+  })
+
+  app.use(router)
+})
 
 const preview: Preview = {
   parameters: {
-    // Controls設定
     controls: {
       matchers: {
         color: /(background|color)$/i,
         date: /Date$/i,
       },
-      expanded: true, // Controlsパネルをデフォルトで展開
+      expanded: true,
     },
-
-    // 背景設定
     backgrounds: {
       default: 'light',
       values: [
@@ -23,16 +43,10 @@ const preview: Preview = {
         { name: 'blue', value: '#e3f2fd' },
       ],
     },
-
-    // レイアウト設定
     layout: 'centered',
-
-    // Actions設定
     actions: {
-      argTypesRegex: '^on[A-Z].*', // onXxx形式を自動検出
+      argTypesRegex: '^on[A-Z].*',
     },
-
-    // ビューポート設定
     viewport: {
       viewports: {
         mobile: {
@@ -45,28 +59,27 @@ const preview: Preview = {
         },
         desktop: {
           name: 'Desktop (1920px)',
-          styles: { width: '1920px', height: '1080px' },
+          styles: { width: '1920px', height: '1920px' },
         },
       },
     },
-
-    // ドキュメント設定
     docs: {
-      toc: true, // 目次を表示
+      toc: true,
     },
   },
 
   args: {
-    // onClick: fn(),
-    // onChange: fn(),
-    // onInput: fn(),
-    // onSubmit: fn(),
-    // onHover: fn(),
-    // onFocus: fn(),
-    // onBlur: fn(),
+    onClick: fn(),
+    onChange: fn(),
+    onInput: fn(),
+    onSubmit: fn(),
+    onHover: fn(),
+    onFocus: fn(),
+    onBlur: fn(),
+    onMouseEnter: fn(),
+    onMouseLeave: fn(),
   },
 
-  // グローバルDecorators
   decorators: [
     (story) => ({
       components: { story },
@@ -74,7 +87,6 @@ const preview: Preview = {
     }),
   ],
 
-  // グローバルargTypes(すべてのコンポーネントに適用)
   globalTypes: {
     theme: {
       description: 'Global theme for components',
@@ -87,6 +99,9 @@ const preview: Preview = {
       },
     },
   },
+
+  // MSWのローダーを追加
+  loaders: [mswLoader],
 }
 
 export default preview

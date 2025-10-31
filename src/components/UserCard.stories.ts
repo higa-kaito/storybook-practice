@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/vue3'
+import { http, HttpResponse, delay } from 'msw'
 import UserCard, { type User } from './UserCard.vue'
-import type { Loader } from '@storybook/vue3'
+import { handlers } from '../../.storybook/mocks/handlers'
 
 const meta = {
     title: 'Components/UserCard',
@@ -8,6 +9,9 @@ const meta = {
     tags: ['autodocs'],
     parameters: {
         layout: 'centered',
+        msw: {
+            handlers: handlers,  // グローバルハンドラーを使用
+        },
     },
 } satisfies Meta<typeof UserCard>
 
@@ -131,3 +135,86 @@ export const MultipleUsers = {
 // render 関数が loaded を受け取る
 //     ↓
 // コンポーネントにデータを渡して表示
+
+
+// MSWを使ってAPIから取得
+export const FetchedFromAPI: any = {
+    loaders: [
+        async () => {
+            // 実際のfetch APIを使う
+            const response = await fetch('https://api.example.com/users/1')
+            const user = await response.json()
+            return { user }
+        }
+    ],
+    render: (args: any, { loaded }: any) => ({
+        components: { UserCard },
+        setup() {
+            return { user: loaded.user }
+        },
+        template: '<UserCard :user="user" />'
+    })
+}
+
+// 全ユーザーをAPIから取得
+export const FetchedAllUsers: any = {
+    loaders: [
+        async () => {
+            const response = await fetch('https://api.example.com/users')
+            const users = await response.json()
+            return { users }
+        }
+    ],
+    render: (args: any, { loaded }: any) => ({
+        components: { UserCard },
+        setup() {
+            return { users: loaded.users }
+        },
+        template: `
+      <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <UserCard v-for="user in users" :key="user.id" :user="user" />
+      </div>
+    `
+    }),
+    parameters: {
+        layout: 'padded'
+    }
+}
+
+// 404エラーのケース
+export const UserNotFound: any = {
+    parameters: {
+        msw: {
+            handlers: [
+                http.get('https://api.example.com/users/:id', () => {
+                    return new HttpResponse(null, { status: 404 })
+                })
+            ]
+        }
+    },
+    loaders: [
+        async () => {
+            try {
+                const response = await fetch('https://api.example.com/users/999')
+                if (!response.ok) {
+                    throw new Error('User not found')
+                }
+                const user = await response.json()
+                return { user, error: null }
+            } catch (error) {
+                return { user: null, error: 'ユーザーが見つかりませんでした' }
+            }
+        }
+    ],
+    render: (args: any, { loaded }: any) => ({
+        components: { UserCard },
+        setup() {
+            return { error: loaded.error }
+        },
+        template: `
+      <div style="padding: 2rem; text-align: center; color: #ef4444;">
+        {{ error }}
+      </div>
+    `
+    })
+}
